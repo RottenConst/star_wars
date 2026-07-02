@@ -8,9 +8,11 @@ environment:
 
 dependencies:
   bloc: ^9.2.1
+  dio: ^5.10.0
   equatable: ^2.0.8
   flutter:
     sdk: flutter
+  flutter_bloc: ^9.1.1
   http: ^1.6.0
 
 dev_dependencies:
