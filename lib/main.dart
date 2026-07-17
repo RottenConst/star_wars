@@ -18,7 +18,7 @@ class MainApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final dataSource = CharacterDataSourceRemoteImpl();
     final repository = CharacterRepositoryImpl(dataSource);
-    final getCharacters = GetCharacters(repository);
+    final getCharacters = GetCharacters(repository, dataSource: dataSource);
 
     return BlocProvider(
       create: (_) => CharacterBloc(getCharacters)..add(LoadCharacterEvent()),

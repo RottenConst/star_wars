@@ -8,15 +8,7 @@ class CharacterDataSourceRemoteImpl {
   final Dio _dio;
 
   CharacterDataSourceRemoteImpl({Dio? dio})
-    : _dio =
-          dio ??
-          Dio(
-            BaseOptions(
-              baseUrl: _baseUrl,
-              connectTimeout: const Duration(seconds: 10),
-              receiveTimeout: const Duration(seconds: 10),
-            ),
-          ) {
+    : _dio = dio ?? Dio(BaseOptions(baseUrl: _baseUrl)) {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
@@ -35,22 +27,34 @@ class CharacterDataSourceRemoteImpl {
     );
   }
 
-  Future<List<Character>> getCharacters() async {
+  Future<Map<String, dynamic>> getCharactersRaw({int page = 1}) async {
     try {
-      final response = await _dio.get('');
+      final response = await _dio.get('?page=$page');
 
       if (response.statusCode == 200) {
-        final data = response.data;
-        final List result = data['results'] ?? [];
-
-        return result.map((json) => Character.fromJson(json)).toList();
+        return response.data;
       } else {
-        throw Exception('Failed to load characters: ${response.statusCode}');
+        throw Exception('HTTP error: ${response.statusCode}');
       }
     } on DioException catch (e) {
-      throw Exception('Failed to load characters: ${e.message}');
+      throw Exception('Network error: ${e.message}');
     } catch (e) {
-      throw Exception('Failed to load characters: $e');
+      throw Exception('Error: $e');
     }
+  }
+
+  Future<List<Character>> getCharacters({int page = 1}) async {
+    final data = await getCharactersRaw(page: page);
+    final result = List.from(data['results'] ?? []);
+    return result.map((json) => Character.fromJson(json)).toList();
+  }
+
+  Future<int> getTotalPages() async {
+    final firstPageData = await getCharactersRaw(page: 1);
+    final count = firstPageData['count'] as int?;
+    if (count == null || count <= 0) return 0;
+
+    const pageSize = 10;
+    return (count / pageSize).ceil();
   }
 }
