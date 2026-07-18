@@ -9,6 +9,7 @@ class CharacterBloc extends Bloc<CharacterEvent, CharacterState> {
   CharacterBloc(this.getCharacters) : super(CharacterInitial()) {
     on<LoadCharacterEvent>(_onLoadCharacters);
     on<LoadMoreCharacterEvent>(_onLoadMore);
+    on<SearchCharactersEvent>(_onSearchCharacters);
   }
 
   Future<void> _onLoadCharacters(
@@ -20,19 +21,21 @@ class CharacterBloc extends Bloc<CharacterEvent, CharacterState> {
       final characters = await getCharacters(page: 1);
       final totalPages = await getCharacters.getTotalPages();
 
-      emit(CharacterLoaded(
+      emit(
+        CharacterLoaded(
           characters: characters,
           currentPage: 1,
-          totalPages: totalPages
-      ));
+          totalPages: totalPages,
+        ),
+      );
     } catch (e) {
       emit(CharacterError(e.toString()));
     }
   }
 
   Future<void> _onLoadMore(
-      LoadMoreCharacterEvent event,
-      Emitter<CharacterState> emit
+    LoadMoreCharacterEvent event,
+    Emitter<CharacterState> emit,
   ) async {
     final currentState = state;
     if (currentState is CharacterLoaded) {
@@ -46,14 +49,34 @@ class CharacterBloc extends Bloc<CharacterEvent, CharacterState> {
         final nextPage = currentState.currentPage + 1;
         final newCharacters = await getCharacters(page: nextPage);
 
-        emit(CharacterLoaded(
+        emit(
+          CharacterLoaded(
             characters: [...currentState.characters, ...newCharacters],
             currentPage: nextPage,
-            totalPages: currentState.totalPages
-        ));
+            totalPages: currentState.totalPages,
+            searchTerm: currentState.searchTerm,
+          ),
+        );
       } catch (e) {
         emit(CharacterError(e.toString()));
       }
+    }
+  }
+
+  Future<void> _onSearchCharacters(
+    SearchCharactersEvent event,
+    Emitter<CharacterState> emit,
+  ) async {
+    final currentState = state;
+    if (currentState is CharacterLoaded) {
+      emit(
+        CharacterLoaded(
+          characters: currentState.characters,
+          currentPage: currentState.currentPage,
+          totalPages: currentState.totalPages,
+          searchTerm: event.searchTerm,
+        ),
+      );
     }
   }
 }

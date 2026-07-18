@@ -14,18 +14,21 @@ class CharactersListView extends StatefulWidget {
 
 class _CharactersListViewState extends State<CharactersListView> {
   late final ScrollController _scrollController;
+  late final TextEditingController _searchController;
   List<Character> _lastCharacters = [];
 
   @override
   void initState() {
     super.initState();
     _scrollController = ScrollController()..addListener(_onScroll);
+    _searchController = TextEditingController();
   }
 
   @override
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -37,48 +40,64 @@ class _CharactersListViewState extends State<CharactersListView> {
     }
   }
 
+  void _onSearchChanged(String searchTerm) {
+    context.read<CharacterBloc>().add(SearchCharactersEvent(searchTerm: searchTerm));
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<CharacterBloc, CharacterState>(
-      builder: (context, state) {
-        final characters = (state is CharacterLoaded)
-            ? state.characters
-            : _lastCharacters;
+    return Scaffold(
+      appBar: AppBar(
+        title: TextField(
+          controller: _searchController,
+          onChanged: _onSearchChanged,
+          decoration: const InputDecoration(
+            hintText: 'Поиск персонажей...',
+            prefixIcon: Icon(Icons.search),
+            border: InputBorder.none,
+          ),
+        ),
+      ),
+      body: BlocBuilder<CharacterBloc, CharacterState>(
+        builder: (context, state) {
+          final characters = (state is CharacterLoaded)
+              ? state.filteredCharacters
+              : _lastCharacters;
 
-        if (state is CharacterLoaded && _lastCharacters != state.characters) {
-          _lastCharacters = List.of(state.characters);
-        }
+          if (state is CharacterLoaded && _lastCharacters != state.characters) {
+            _lastCharacters = List.of(state.characters);
+          }
 
-        return ListView.separated(
-          controller: _scrollController,
-          itemCount: (state is CharacterLoadingMore)
-              ? characters.length + 1
-              : characters.length,
-          separatorBuilder: (context, index) => const Divider(height: 1),
-          itemBuilder: (context, index) {
-            // Загрузка следующей страницы
-            if (state is CharacterLoadingMore &&
-                index == characters.length) {
-              return Padding(
+          return ListView.separated(
+            controller: _scrollController,
+            itemCount: (state is CharacterLoadingMore)
+                ? characters.length + 1
+                : characters.length,
+            separatorBuilder: (context, index) => const Divider(height: 1),
+            itemBuilder: (context, index) {
+              // Загрузка следующей страницы
+              if (state is CharacterLoadingMore && index == characters.length) {
+                return Padding(
                   padding: const EdgeInsets.all(16.0),
-                  child: const Center(
-                    child: CircularProgressIndicator(),
-                  ),
+                  child: const Center(child: CircularProgressIndicator()),
+                );
+              }
+
+              if (index >= characters.length) {
+                return const SizedBox.shrink();
+              }
+
+              final character = characters[index];
+              return ListTile(
+                title: Text(character.name),
+                subtitle: Text(
+                  'Рост: ${character.height}, Вес: ${character.mass}',
+                ),
               );
-            }
-
-            if (index >= characters.length) {
-              return const SizedBox.shrink();
-            }
-
-            final character = characters[index];
-            return ListTile(
-              title: Text(character.name),
-              subtitle: Text('Рост: ${character.height}, Вес: ${character.mass}')
-            );
-          },
-        );
-      },
+            },
+          );
+        },
+      ),
     );
   }
 }

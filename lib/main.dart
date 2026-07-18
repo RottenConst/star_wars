@@ -23,10 +23,7 @@ class MainApp extends StatelessWidget {
     return BlocProvider(
       create: (_) => CharacterBloc(getCharacters)..add(LoadCharacterEvent()),
       child: MaterialApp(
-        home: Scaffold(
-          appBar: AppBar(title: const Text('Star Wars')),
-          body: CharactersListView(),
-        ),
+        home: CharactersListView()
       ),
     );
   }

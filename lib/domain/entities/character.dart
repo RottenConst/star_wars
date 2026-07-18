@@ -31,4 +31,14 @@ class Character {
       eyeColor: json['eyeColor'] ?? '',
     );
   }
+
+  Map<String, String> get fields {
+    return {
+      'name': name,
+      'gender': gender,
+      'birthYear': birthYear,
+      'height': height,
+      'mass': mass
+    };
+  }
 }
