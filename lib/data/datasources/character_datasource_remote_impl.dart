@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:star_wars/domain/entities/character.dart';
+import 'package:star_wars/domain/entities/film.dart';
 
 class CharacterDataSourceRemoteImpl {
   static const String _baseUrl = 'https://swapi.dev/api/people/';
@@ -30,7 +31,6 @@ class CharacterDataSourceRemoteImpl {
   Future<Map<String, dynamic>> getCharactersRaw({int page = 1}) async {
     try {
       final response = await _dio.get('?page=$page');
-
       if (response.statusCode == 200) {
         return response.data;
       } else {
@@ -49,12 +49,44 @@ class CharacterDataSourceRemoteImpl {
     return result.map((json) => Character.fromJson(json)).toList();
   }
 
+  Future<Map<String, dynamic>> getFilmRaw(String filmUrl) async {
+    try {
+      final response = await _dio.get(filmUrl);
+
+      if (response.statusCode == 200) {
+        return response.data;
+      } else {
+        throw Exception('HTTP error: ${response.statusCode}');
+      }
+    } on DioException catch (e) {
+      throw Exception('Network error: ${e.message}');
+    } catch (e) {
+      throw Exception('Error $e');
+    }
+  }
+
+  Future<List<Film>> getFilms(List<String> filmUrls) async {
+    final films = <Film>[];
+    for (final url in filmUrls) {
+      try {
+        final data = await getFilmRaw(url);
+        films.add(Film.fromJson(data));
+      } catch (e) {
+        if (kDebugMode) {
+          print('Failed to load film from $url: $e');
+        }
+      }
+    }
+    return films;
+  }
+
   Future<int> getTotalPages() async {
     final firstPageData = await getCharactersRaw(page: 1);
     final count = firstPageData['count'] as int?;
     if (count == null || count <= 0) return 0;
 
     const pageSize = 10;
-    return (count / pageSize).ceil();
+    final totalPages = (count / pageSize).ceil();
+    return totalPages;
   }
 }

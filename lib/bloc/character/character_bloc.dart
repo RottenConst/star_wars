@@ -1,15 +1,19 @@
 import 'package:bloc/bloc.dart';
 import 'package:star_wars/bloc/character/character_event.dart';
 import 'package:star_wars/bloc/character/character_state.dart';
+import 'package:star_wars/bloc/film/film_bloc.dart';
+import 'package:star_wars/bloc/film/film_event.dart';
 import 'package:star_wars/domain/usecase/get_characters.dart';
 
 class CharacterBloc extends Bloc<CharacterEvent, CharacterState> {
   final GetCharacters getCharacters;
+  final FilmBloc filmBloc;
 
-  CharacterBloc(this.getCharacters) : super(CharacterInitial()) {
+  CharacterBloc(this.getCharacters, this.filmBloc) : super(CharacterInitial()) {
     on<LoadCharacterEvent>(_onLoadCharacters);
     on<LoadMoreCharacterEvent>(_onLoadMore);
     on<SearchCharactersEvent>(_onSearchCharacters);
+    on<LoadFilmsEvent>(_onLoadFilms);
   }
 
   Future<void> _onLoadCharacters(
@@ -78,5 +82,12 @@ class CharacterBloc extends Bloc<CharacterEvent, CharacterState> {
         ),
       );
     }
+  }
+
+  Future<void> _onLoadFilms(
+    LoadFilmsEvent event,
+    Emitter<CharacterState> emit,
+  ) async {
+    filmBloc.add(LoadFilmsEvent(filmUrls: event.filmUrls) as FilmEvent);
   }
 }

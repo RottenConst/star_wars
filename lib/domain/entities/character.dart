@@ -7,6 +7,7 @@ class Character {
   final String hairColor;
   final String skinColor;
   final String eyeColor;
+  final List<String>? filmUrls;
 
   const Character({
     required this.name,
@@ -17,6 +18,7 @@ class Character {
     required this.hairColor,
     required this.skinColor,
     required this.eyeColor,
+    required this.filmUrls,
   });
 
   factory Character.fromJson(Map<String, dynamic> json) {
@@ -29,6 +31,7 @@ class Character {
       hairColor: json['hairColor'] ?? '',
       skinColor: json['skinColor'] ?? '',
       eyeColor: json['eyeColor'] ?? '',
+      filmUrls: List<String>.from(json['films'] ?? []),
     );
   }
 
@@ -38,7 +41,9 @@ class Character {
       'gender': gender,
       'birthYear': birthYear,
       'height': height,
-      'mass': mass
+      'mass': mass,
+      'hair_color': hairColor,
+      'eyes color ': eyeColor,
     };
   }
 }

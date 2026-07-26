@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:star_wars/bloc/character/character_bloc.dart';
-import 'package:star_wars/bloc/character/character_event.dart';
-import 'package:star_wars/data/datasources/character_datasource_remote_impl.dart';
-import 'package:star_wars/data/repositories/character_repository_impl.dart';
-import 'package:star_wars/domain/usecase/get_characters.dart';
+import 'package:star_wars/bloc/film/film_bloc.dart';
+import 'package:star_wars/injection_container.dart';
 import 'package:star_wars/presentation/characters_list_view.dart';
 
 void main() {
+  setupLocator();
   runApp(const MainApp());
 }
 
@@ -16,15 +15,12 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dataSource = CharacterDataSourceRemoteImpl();
-    final repository = CharacterRepositoryImpl(dataSource);
-    final getCharacters = GetCharacters(repository, dataSource: dataSource);
-
-    return BlocProvider(
-      create: (_) => CharacterBloc(getCharacters)..add(LoadCharacterEvent()),
-      child: MaterialApp(
-        home: CharactersListView()
-      ),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => getIt<CharacterBloc>()),
+        BlocProvider(create: (_) => getIt<FilmBloc>()),
+      ],
+      child: MaterialApp(home: CharactersListView()),
     );
   }
 }

@@ -10,6 +10,7 @@ class CharacterModel extends Character {
     required super.eyeColor,
     required super.hairColor,
     required super.skinColor,
+    required super.filmUrls,
   });
 
   factory CharacterModel.fromJson(Map<String, dynamic> json) {
@@ -22,6 +23,7 @@ class CharacterModel extends Character {
       eyeColor: json['eye_color'],
       hairColor: json['hair_color'],
       skinColor: json['skin_color'],
+      filmUrls: json['films'],
     );
   }
 
@@ -34,5 +36,6 @@ class CharacterModel extends Character {
     hairColor: hairColor,
     skinColor: skinColor,
     eyeColor: eyeColor,
+    filmUrls: filmUrls,
   );
 }

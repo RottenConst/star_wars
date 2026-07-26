@@ -4,6 +4,7 @@ import 'package:star_wars/bloc/character/character_bloc.dart';
 import 'package:star_wars/bloc/character/character_event.dart';
 import 'package:star_wars/bloc/character/character_state.dart';
 import 'package:star_wars/domain/entities/character.dart';
+import 'package:star_wars/presentation/character_detail_page.dart';
 
 class CharactersListView extends StatefulWidget {
   const CharactersListView({super.key});
@@ -22,6 +23,7 @@ class _CharactersListViewState extends State<CharactersListView> {
     super.initState();
     _scrollController = ScrollController()..addListener(_onScroll);
     _searchController = TextEditingController();
+    context.read<CharacterBloc>().add(LoadCharacterEvent());
   }
 
   @override
@@ -41,7 +43,9 @@ class _CharactersListViewState extends State<CharactersListView> {
   }
 
   void _onSearchChanged(String searchTerm) {
-    context.read<CharacterBloc>().add(SearchCharactersEvent(searchTerm: searchTerm));
+    context.read<CharacterBloc>().add(
+      SearchCharactersEvent(searchTerm: searchTerm),
+    );
   }
 
   @override
@@ -60,6 +64,14 @@ class _CharactersListViewState extends State<CharactersListView> {
       ),
       body: BlocBuilder<CharacterBloc, CharacterState>(
         builder: (context, state) {
+          if (state is CharacterInitial || state is CharacterLoading) {
+            return Center(child: CircularProgressIndicator());
+          }
+
+          if (state is CharacterError) {
+            return Center(child: Text("Ошибка: ${state.message}"));
+          }
+
           final characters = (state is CharacterLoaded)
               ? state.filteredCharacters
               : _lastCharacters;
@@ -93,6 +105,28 @@ class _CharactersListViewState extends State<CharactersListView> {
                 subtitle: Text(
                   'Рост: ${character.height}, Вес: ${character.mass}',
                 ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (character.gender.toLowerCase().contains('male'))
+                      const Icon(Icons.male, size: 16)
+                    else if (character.gender.toLowerCase().contains('female'))
+                      const Icon(Icons.female, size: 16)
+                    else
+                      const Icon(Icons.transgender, size: 16),
+                    if (character.birthYear.contains('BBY') ||
+                        character.birthYear.contains('ABY'))
+                      const Icon(Icons.schedule, size: 16),
+                  ],
+                ),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => CharacterDetailPage(character: character),
+                    ),
+                  );
+                },
               );
             },
           );

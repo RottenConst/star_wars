@@ -19,3 +19,12 @@ class SearchCharactersEvent extends CharacterEvent {
   @override
   List<Object?> get props => [searchTerm];
 }
+
+class LoadFilmsEvent extends CharacterEvent {
+  final List<String> filmUrls;
+
+  const LoadFilmsEvent({required this.filmUrls});
+
+  @override
+  List<Object?> get props => [filmUrls];
+}
