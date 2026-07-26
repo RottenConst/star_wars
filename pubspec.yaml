@@ -13,6 +13,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1
+  get_it: ^9.2.1
   http: ^1.6.0
 
 dev_dependencies:
